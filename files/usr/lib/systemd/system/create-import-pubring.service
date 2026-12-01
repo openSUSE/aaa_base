@@ -1,0 +1,13 @@
+[Unit]
+Description=Rebuild /etc/systemd/import-pubring.pgp from rpmdb and drop-in keys
+DefaultDependencies=no
+After=local-fs.target
+Before=systemd-importd.service systemd-sysupdate.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/create-import-pubring
+
+[Install]
+# Run during boot and by .path unit
+WantedBy=multi-user.target
