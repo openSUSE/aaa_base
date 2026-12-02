@@ -1,0 +1,49 @@
+#!/bin/bash
+set -euo pipefail
+
+# This script builds /etc/systemd/import-pubring.pgp by keys from
+# RPM keyring and drop-in keys placed in 
+# /usr/lib/systemd/import-pubring.pgp.d and
+# /etc/systemd/import-pubring.pgp.d
+# Keys from /usr can be disabled by creating a symlink with that name
+# pointing to /dev/null in /etc/systemd/import-pubring.pgp.d
+
+if [ ! -x /usr/bin/gpg ] || [ ! -x /usr/bin/rpm ] || [ ! -x /usr/bin/rpmkeys ]; then
+    echo "Not all required tools installed (gpg, rpm, rpmkeys), skipping"
+    exit 0
+fi
+
+TARGET="/etc/systemd/import-pubring.pgp"
+TMPFILE="$(mktemp /etc/systemd/.import-pubring.pgp.XXXXXX)"
+trap 'rm -f "$TMPFILE"' EXIT
+
+# Export all current keys from RPM keyring. RPM 4.20 has no rpmkeys --export
+if rpmkeys --help 2>&1 | grep -q -- '--export'; then
+    rpmkeys --export | gpg --dearmor >> "$TMPFILE"
+else
+    if rpm -q gpg-pubkey >/dev/null 2>&1; then
+        rpm -qa 'gpg-pubkey*' --qf '%{DESCRIPTION}\n' | gpg --dearmor >> "$TMPFILE"
+    fi
+fi
+
+# Merge drop-in keys
+declare -A KEYFILES
+for dir in /usr/lib/systemd/import-pubring.pgp.d /etc/systemd/import-pubring.pgp.d; do
+    [[ -d "$dir" ]] || continue
+    for f in "$dir"/*.{asc,pgp,gpg}; do
+        [[ -e "$f" ]] || continue
+        KEYFILES["${f##*/}"]="$f"
+    done
+done
+
+for name in $(printf '%s\n' "${!KEYFILES[@]}" | sort); do
+    f="${KEYFILES[$name]}"
+    if grep -q "BEGIN PGP PUBLIC KEY BLOCK" "$f"; then
+        gpg --dearmor < "$f" >> "$TMPFILE"
+    else
+        cat "$f" >> "$TMPFILE"
+    fi
+done
+
+chmod 0644 "$TMPFILE"
+mv -f "$TMPFILE" "$TARGET"

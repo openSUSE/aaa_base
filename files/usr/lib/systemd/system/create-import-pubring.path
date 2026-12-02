@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch RPM database and drop-in directories for OpenPGP key changes
+
+[Path]
+PathChanged=/usr/lib/sysimage/rpm/Packages.db
+PathChanged=/usr/lib/systemd/import-pubring.pgp.d
+PathChanged=/etc/systemd/import-pubring.pgp.d
+
+[Install]
+WantedBy=paths.target
