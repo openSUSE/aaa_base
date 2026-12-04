@@ -2013,7 +2013,6 @@ text/x-c                                         c cc cxx cpp h hh dic
 text/x-c++hdr                                    hh
 text/x-c++src                                    cpp cxx cc C c++
 text/x-chdr                                      h h++ hp
-text/x-comma-separated-values                    csv
 text/x-copying                                   
 text/x-credits                                   
 text/x-csrc                                      c
