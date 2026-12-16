@@ -231,7 +231,7 @@ case "$-" in
 	    _p=">"
 	fi
 	if test -z "$EMACS" -a -z "$MC_SID" -a "$restricted" != true -a \
-		-z "$STY" -a -n "$DISPLAY" -a ! -r $HOME/.bash.expert
+		-z "$STY" -a ! -r $HOME/.bash.expert
 	then
 	    _t="\[\$(ppwd)\]"
 	else
