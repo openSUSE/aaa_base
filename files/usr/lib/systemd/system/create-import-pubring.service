@@ -1,6 +1,7 @@
 [Unit]
 Description=Rebuild /etc/systemd/import-pubring.pgp from rpmdb and drop-in keys
 DefaultDependencies=no
+ConditionPathIsReadWrite=/etc
 After=local-fs.target
 Before=systemd-importd.service systemd-sysupdate.service
 
