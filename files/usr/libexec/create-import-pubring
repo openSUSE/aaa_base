@@ -14,6 +14,13 @@ if [ ! -x /usr/bin/gpg ] || [ ! -x /usr/bin/rpm ] || [ ! -x /usr/bin/rpmkeys ]; 
 fi
 
 TARGET="/etc/systemd/import-pubring.pgp"
+
+# On a read-only /etc (e.g. booting an old snapshot) there is nothing we can do
+if [ ! -w "${TARGET%/*}" ]; then
+    echo "${TARGET%/*} is not writable, skipping"
+    exit 0
+fi
+
 TMPFILE="$(mktemp /etc/systemd/.import-pubring.pgp.XXXXXX)"
 trap 'rm -f "$TMPFILE"' EXIT
 
